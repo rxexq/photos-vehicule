@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Photos véhicule</title>
+<meta name="description" content="Photographier son véhicule de service chaque mois et préparer le mail de compte rendu avec les photos jointes.">
+<meta name="theme-color" content="#0b3fa8">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f3f4f6,#111418);--card:light-dark(#ffffff,#1b2027);--ink:light-dark(#15181d,#e9ecf1);
+--mute:light-dark(#5d6470,#9aa3b0);--line:light-dark(#dfe2e7,#2c333d);--blue:#0b3fa8;--blue2:light-dark(#0b3fa8,#5b8cff);
+--ok:light-dark(#11804a,#4cd38a);--err:light-dark(#b3261e,#ff8a80)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip;padding-bottom:120px}
+main{max-width:720px;margin:0 auto;padding:calc(16px + env(safe-area-inset-top)) 16px 20px}
+h1{font-weight:700;font-size:28px;line-height:1.1;margin:0 0 4px}
+h2{font-weight:650;font-size:19px;margin:26px 0 10px}
+.sub{color:var(--mute);margin:0}
+.top{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.plate{display:flex;border:2px solid #15181d;border-radius:7px;background:#fff;color:#15181d;overflow:hidden;font-weight:800;font-size:22px;letter-spacing:.04em;flex:none}
+.plate i{background:var(--blue);color:#fff;font:700 11px/1 system-ui;display:flex;align-items:flex-end;padding:0 6px 5px;font-style:normal}
+.plate b{padding:6px 12px}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--mute);flex:1 1 140px}
+select,input[type=text],input[type=email],textarea{font:16px system-ui,sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px;width:100%}
+textarea{min-height:70px;resize:vertical}
+:focus-visible{outline:3px solid var(--blue2);outline-offset:2px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media(max-width:600px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.slot{position:relative;aspect-ratio:4/3;border-radius:12px;background:var(--card);border:2px dashed var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;cursor:pointer;overflow:hidden;color:var(--mute);font-weight:600;text-align:center;padding:6px}
+.slot svg{width:54px;height:40px}
+.slot.has{border:2px solid var(--ok);padding:0}
+.slot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.slot .tag{position:absolute;left:6px;bottom:6px;background:rgba(0,0,0,.65);color:#fff;font-size:13px;padding:2px 8px;border-radius:6px}
+.slot .x{position:absolute;right:6px;top:6px;width:36px;height:36px;border-radius:50%;border:0;background:rgba(0,0,0,.65);color:#fff;font-size:18px;cursor:pointer}
+.slot input{display:none}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.b{font:600 16px system-ui,sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+.p{background:var(--blue);border-color:var(--blue);color:#fff}
+.mail{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;font-size:15px;margin:0}
+.mail dt{color:var(--mute);font-size:13px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.mail dd{margin:0 0 10px;overflow-wrap:anywhere}
+.mail pre{white-space:pre-wrap;font:15px/1.5 system-ui,sans-serif;margin:0}
+.cp{font:600 13px system-ui;border:1px solid var(--line);background:transparent;color:var(--blue2);border-radius:8px;padding:4px 10px;min-height:32px;cursor:pointer}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:12px 16px calc(12px + env(safe-area-inset-bottom))}
+.bar .in{max-width:720px;margin:0 auto;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.bar .st{flex:1 1 180px;font-size:14px;color:var(--mute)}
+.st.ok{color:var(--ok)}.st.err{color:var(--err)}
+details{margin-top:24px}summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+.small{font-size:13px;color:var(--mute)}
+.setup{background:var(--card);border:2px solid var(--blue2);border-radius:12px;padding:14px 16px;margin-top:16px}
+.setup[hidden]{display:none}
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <div>
+      <h1>Photos véhicule du mois</h1>
+      <p class="sub" id="lastSent">Prends les photos, puis partage-les vers Gmail.</p>
+    </div>
+    <div class="plate" aria-label="Immatriculation"><i>F</i><b id="plateTxt">AA-000-AA</b></div>
+  </div>
+
+  <div class="setup" id="setup" hidden>
+    <strong>Première utilisation</strong>
+    <p class="small" style="margin:4px 0 0">Renseigne le destinataire, ta plaque et ton nom dans « Réglages du modèle » en bas de page. Ils restent sur ce téléphone uniquement.</p>
+  </div>
+
+  <div class="row">
+    <label class="f">Mois<select id="mois"></select></label>
+    <label class="f">Année<select id="annee"></select></label>
+  </div>
+
+  <h2>Photos</h2>
+  <div class="grid" id="grid"></div>
+  <div class="tools">
+    <label class="b">+ Depuis la galerie<input type="file" id="galerie" accept="image/*" multiple hidden></label>
+    <button class="b" id="clearAll" type="button">Tout effacer</button>
+  </div>
+
+  <h2>Remarque (facultatif)</h2>
+  <textarea id="note" placeholder="Ex. : kilométrage 48 250 km, rayure portière arrière gauche…"></textarea>
+
+  <h2>Le mail</h2>
+  <dl class="mail">
+    <dt>À <button class="cp" type="button" data-copy="to">Copier</button></dt><dd id="pTo"></dd>
+    <dt>Objet <button class="cp" type="button" data-copy="subject">Copier</button></dt><dd id="pSubj"></dd>
+    <dt>Message <button class="cp" type="button" data-copy="body">Copier</button></dt><dd><pre id="pBody"></pre></dd>
+    <dt>Pièces jointes</dt><dd id="pAtt"></dd>
+  </dl>
+  <p class="small">« Envoyer via Gmail » ouvre le partage du téléphone : choisis Gmail. L'objet, le message et les photos sont déjà remplis. Si le destinataire est vide, colle-le (il est copié automatiquement), puis appuie sur Envoyer dans Gmail.</p>
+
+  <details id="reg">
+    <summary>Réglages du modèle</summary>
+    <div class="row">
+      <label class="f">Destinataire<input type="email" id="sTo" autocomplete="off"></label>
+      <label class="f">Immatriculation<input type="text" id="sPlate" autocomplete="off"></label>
+    </div>
+    <div class="row">
+      <label class="f">Nom dans l'objet<input type="text" id="sName" autocomplete="off" placeholder="NOM Prénom"></label>
+      <label class="f">Signature<input type="text" id="sSign" autocomplete="off" placeholder="Prénom NOM"></label>
+    </div>
+    <div class="row">
+      <label class="f">Début de l'objet<input type="text" id="sPrefix" autocomplete="off"></label>
+    </div>
+  </details>
+</main>
+
+<div class="bar"><div class="in">
+  <div class="st" id="status">0 / 6 photos</div>
+  <button class="b p" type="button" id="shareBtn">Envoyer via Gmail</button>
+</div></div>
+
+<script>
+{
+const MOIS=["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
+const DEF={to:"",plate:"",name:"",sign:"",prefix:"CASHMAG // entretien véhicule"};
+const SLOTS=[["avant","Avant"],["arriere","Arrière"],["gauche","Côté gauche"],["droit","Côté droit"],["interieur","Intérieur"],["compteur","Compteur"]];
+const $=id=>document.getElementById(id);
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let cfg=Object.assign({},DEF,store.get("veh.cfg",{}));
+
+// One-time setup link: #cfg=<base64 JSON>. The hash never reaches the server; it is saved on this phone then removed.
+try{const m=location.hash.match(/^#cfg=(.+)$/);if(m){
+  const bin=atob(decodeURIComponent(m[1]));const j=JSON.parse(new TextDecoder().decode(Uint8Array.from(bin,c=>c.charCodeAt(0))));
+  for(const k in DEF)if(typeof j[k]==="string")cfg[k]=j[k].trim();store.set("veh.cfg",cfg);
+  history.replaceState(null,"",location.pathname+location.search);}}catch(e){}
+
+const photos={};let extras=[];
+const now=new Date();
+$("mois").innerHTML=MOIS.map((m,i)=>`<option value="${i}">${m[0].toUpperCase()+m.slice(1)}</option>`).join("");
+$("mois").value=String(now.getMonth());
+$("annee").innerHTML=[now.getFullYear()-1,now.getFullYear(),now.getFullYear()+1].map(y=>`<option>${y}</option>`).join("");
+$("annee").value=String(now.getFullYear());
+
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const icon=k=>{const car='<rect x="14" y="8" width="26" height="24" rx="6" fill="none" stroke="currentColor" stroke-width="2"/>';
+ const a={avant:'<path d="M27 2v8M23 6l4-4 4 4" stroke="currentColor" stroke-width="2" fill="none"/>',arriere:'<path d="M27 38v-6M23 34l4 4 4-4" stroke="currentColor" stroke-width="2" fill="none"/>',gauche:'<path d="M2 20h10M6 16l-4 4 4 4" stroke="currentColor" stroke-width="2" fill="none"/>',droit:'<path d="M52 20H42M48 16l4 4-4 4" stroke="currentColor" stroke-width="2" fill="none"/>',interieur:'<circle cx="27" cy="20" r="5" fill="currentColor"/>',compteur:'<path d="M19 26a8 8 0 1 1 16 0" fill="none" stroke="currentColor" stroke-width="2"/><path d="M27 26l4-5" stroke="currentColor" stroke-width="2"/>'};
+ return `<svg viewBox="0 0 54 40" aria-hidden="true">${k==="compteur"?"":car}${a[k]||""}</svg>`};
+
+function renderGrid(){
+  const cells=SLOTS.map(([k,l])=>{const p=photos[k];
+    return p?`<div class="slot has"><img src="${p.url}" alt="${esc(l)}"><span class="tag">${esc(l)}</span><button class="x" type="button" data-del="${k}" aria-label="Retirer ${esc(l)}">×</button></div>`
+     :`<label class="slot">${icon(k)}<span>${esc(l)}</span><input type="file" accept="image/*" capture="environment" data-k="${k}"></label>`});
+  extras.forEach((p,i)=>cells.push(`<div class="slot has"><img src="${p.url}" alt="Photo ${i+1}"><span class="tag">Autre ${i+1}</span><button class="x" type="button" data-delx="${i}" aria-label="Retirer">×</button></div>`));
+  $("grid").innerHTML=cells.join("");update();
+}
+$("grid").addEventListener("change",async e=>{const k=e.target.dataset.k,f=e.target.files&&e.target.files[0];if(!k||!f)return;
+  setStatus("Préparation de la photo…");const p=await load(f);if(p)photos[k]=p;renderGrid();});
+$("grid").addEventListener("click",e=>{const d=e.target.dataset;
+  if(d.del){URL.revokeObjectURL(photos[d.del].url);delete photos[d.del];renderGrid();}
+  if(d.delx!==undefined){const p=extras.splice(+d.delx,1)[0];URL.revokeObjectURL(p.url);renderGrid();}});
+$("galerie").addEventListener("change",async e=>{const fs=[...e.target.files];e.target.value="";
+  for(const f of fs){setStatus("Préparation des photos…");const p=await load(f);if(!p)continue;const free=SLOTS.find(([k])=>!photos[k]);if(free)photos[free[0]]=p;else extras.push(p);}renderGrid();});
+$("clearAll").addEventListener("click",()=>{for(const k in photos){URL.revokeObjectURL(photos[k].url);delete photos[k]}extras.forEach(p=>URL.revokeObjectURL(p.url));extras=[];renderGrid();});
+
+// Resize to max 1920px JPEG: about 0.5 MB per photo instead of ~6 MB, so the mail stays well under Gmail's 25 MB.
+async function load(file){
+  try{const bmp=await decode(file);const s=Math.min(1,1920/Math.max(bmp.width,bmp.height));
+    const c=document.createElement("canvas");c.width=Math.round(bmp.width*s);c.height=Math.round(bmp.height*s);
+    c.getContext("2d").drawImage(bmp,0,0,c.width,c.height);
+    const blob=await new Promise(r=>c.toBlob(r,"image/jpeg",.82));
+    return {blob,url:URL.createObjectURL(blob)};
+  }catch(err){setStatus("Impossible de lire cette photo.","err");return null}
+}
+async function decode(file){
+  if(window.createImageBitmap){try{return await createImageBitmap(file,{imageOrientation:"from-image"})}catch(e){}}
+  return await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=URL.createObjectURL(file)});
+}
+const all=()=>[...SLOTS.filter(([k])=>photos[k]).map(([k])=>({k,p:photos[k]})),...extras.map((p,i)=>({k:"autre"+(i+1),p}))];
+const monthName=()=>MOIS[+$("mois").value];
+const ym=()=>`${$("annee").value}-${String(+$("mois").value+1).padStart(2,"0")}`;
+const fname=k=>`${(cfg.plate||"vehicule").replace(/[^A-Za-z0-9]/g,"")}_${ym()}_${k}.jpg`;
+function mail(){
+  const m=monthName(),y=$("annee").value,note=$("note").value.trim();
+  const subject=`${cfg.prefix||DEF.prefix} ${m} ${y}${cfg.name?" // "+cfg.name:""}`;
+  const body=`Bonjour,\n\nCi-joint les photos du véhicule immatriculé ${cfg.plate||"…"} pour ${m} ${y}.\n${note?"\n"+note+"\n":""}\nCordialement,\n\n${cfg.sign||""}`.trim();
+  return {to:cfg.to,subject,body};
+}
+function update(){
+  const m=mail(),list=all(),n=SLOTS.filter(([k])=>photos[k]).length;
+  $("pTo").textContent=m.to||"(à renseigner dans les réglages)";
+  $("pSubj").textContent=m.subject;$("pBody").textContent=m.body;
+  $("pAtt").textContent=list.length?`${list.length} photo${list.length>1?"s":""} · ${(list.reduce((a,x)=>a+x.p.blob.size,0)/1048576).toFixed(1).replace(".",",")} Mo`:"Aucune photo pour l'instant";
+  const pl=(cfg.plate||"").replace(/^([A-Z]{2})-?(\d{3})-?([A-Z]{2})$/i,"$1-$2-$3").toUpperCase();
+  $("plateTxt").textContent=pl||"AA-000-AA";
+  $("setup").hidden=!!(cfg.to&&cfg.plate);
+  setStatus(`${n} / 6 photos${extras.length?" + "+extras.length:""}`+(n<6?" · manque : "+SLOTS.filter(([k])=>!photos[k]).map(s=>s[1].toLowerCase()).join(", "):" · prêt"),n<6?"":"ok");
+  const last=store.get("veh.last",null);
+  if(last)$("lastSent").textContent=`Dernier partage vers Gmail : ${last.label}, le ${new Date(last.at).toLocaleDateString("fr-FR")}.`;
+}
+function setStatus(t,c){$("status").textContent=t;$("status").className="st "+(c||"")}
+["mois","annee","note"].forEach(id=>$(id).addEventListener("input",update));
+
+const F={sTo:"to",sPlate:"plate",sName:"name",sSign:"sign",sPrefix:"prefix"};
+for(const id in F){$(id).value=cfg[F[id]]||"";$(id).addEventListener("input",()=>{cfg[F[id]]=$(id).value.trim();store.set("veh.cfg",cfg);update()})}
+if(!cfg.to||!cfg.plate)$("reg").open=true;
+
+document.addEventListener("click",async e=>{const k=e.target.dataset&&e.target.dataset.copy;if(!k)return;
+  const v=mail()[k];if(!v)return;
+  try{await navigator.clipboard.writeText(v);e.target.textContent="Copié ✓";setTimeout(()=>e.target.textContent="Copier",1500)}
+  catch(err){setStatus("Copie impossible : sélectionne le texte à la main.","err")}});
+
+$("shareBtn").addEventListener("click",async()=>{
+  const list=all();
+  if(!list.length){setStatus("Ajoute au moins une photo.","err");return}
+  const m=mail();
+  const files=list.map(it=>new File([it.p.blob],fname(it.k),{type:"image/jpeg"}));
+  if(!navigator.canShare||!navigator.canShare({files})){
+    setStatus("Ce navigateur ne sait pas partager des photos. Ouvre la page dans Chrome (Android) ou Safari (iPhone).","err");return}
+  try{if(m.to)await navigator.clipboard.writeText(m.to)}catch(e){}
+  try{await navigator.share({title:m.subject,text:m.body,files});
+    store.set("veh.last",{label:`${monthName()} ${$("annee").value}`,at:Date.now()});update();
+    setStatus("Vérifie le destinataire dans Gmail, puis appuie sur Envoyer.","ok");
+  }catch(e){if(e&&e.name==="AbortError")setStatus("Partage annulé.");else setStatus("Le partage a échoué : "+(e&&e.message||"erreur"),"err")}
+});
+
+renderGrid();
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+}
+</script>
+</body>
+</html>
