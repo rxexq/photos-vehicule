@@ -121,7 +121,7 @@ details{margin-top:24px}summary{cursor:pointer;font-weight:600;min-height:44px;d
 {
 const MOIS=["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
 const DEF={to:"",plate:"",name:"",sign:"",prefix:"CASHMAG // entretien véhicule"};
-const SLOTS=[["avant","Avant"],["arriere","Arrière"],["gauche","Côté gauche"],["droit","Côté droit"],["interieur","Intérieur"],["compteur","Compteur"]];
+const SLOTS=[["avant","Avant"],["arriere","Arrière"],["gauche","Côté gauche"],["droit","Côté droit"],["interieur","Intérieur"],["coffre","Coffre"]];
 const $=id=>document.getElementById(id);
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let cfg=Object.assign({},DEF,store.get("veh.cfg",{}));
@@ -141,8 +141,8 @@ $("annee").value=String(now.getFullYear());
 
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const icon=k=>{const car='<rect x="14" y="8" width="26" height="24" rx="6" fill="none" stroke="currentColor" stroke-width="2"/>';
- const a={avant:'<path d="M27 2v8M23 6l4-4 4 4" stroke="currentColor" stroke-width="2" fill="none"/>',arriere:'<path d="M27 38v-6M23 34l4 4 4-4" stroke="currentColor" stroke-width="2" fill="none"/>',gauche:'<path d="M2 20h10M6 16l-4 4 4 4" stroke="currentColor" stroke-width="2" fill="none"/>',droit:'<path d="M52 20H42M48 16l4 4-4 4" stroke="currentColor" stroke-width="2" fill="none"/>',interieur:'<circle cx="27" cy="20" r="5" fill="currentColor"/>',compteur:'<path d="M19 26a8 8 0 1 1 16 0" fill="none" stroke="currentColor" stroke-width="2"/><path d="M27 26l4-5" stroke="currentColor" stroke-width="2"/>'};
- return `<svg viewBox="0 0 54 40" aria-hidden="true">${k==="compteur"?"":car}${a[k]||""}</svg>`};
+ const a={avant:'<path d="M27 2v8M23 6l4-4 4 4" stroke="currentColor" stroke-width="2" fill="none"/>',arriere:'<path d="M27 38v-6M23 34l4 4 4-4" stroke="currentColor" stroke-width="2" fill="none"/>',gauche:'<path d="M2 20h10M6 16l-4 4 4 4" stroke="currentColor" stroke-width="2" fill="none"/>',droit:'<path d="M52 20H42M48 16l4 4-4 4" stroke="currentColor" stroke-width="2" fill="none"/>',interieur:'<circle cx="27" cy="20" r="5" fill="currentColor"/>',coffre:'<path d="M16 30h22l-3 8H19z" fill="currentColor"/>'};
+ return `<svg viewBox="0 0 54 40" aria-hidden="true">${car}${a[k]||""}</svg>`};
 
 function renderGrid(){
   const cells=SLOTS.map(([k,l])=>{const p=photos[k];
